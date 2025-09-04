@@ -1,0 +1,35 @@
+const User = require("../models/User");
+const bcrypt = require("bcryptjs");
+//libreria bcrypt para hacer el hash de las contraseñas antes de guardarlas.
+
+const seedUsers = async () => {
+  try {
+    const users = [
+      {
+        email: "admin@example.com",
+        password: "admin123", // Contraseña inicial
+        role: "admin",
+      },
+      {
+        email: "operador@example.com",
+        password: "operador123", // Contraseña inicial
+        role: "operador",
+      },
+    ];
+
+    // Verifica si ya existen los usuarios predefinidos
+    for (const user of users) {
+      const existingUser = await User.findOne({ email: user.email });
+      if (!existingUser) {
+        // Hash de la contraseña
+        const hashedPassword = await bcrypt.hash(user.password, 10);
+        await User.create({ ...user, password: hashedPassword });
+        console.log(`Usuario ${user.role} creado: ${user.email}`);
+      }
+    }
+  } catch (err) {
+    console.error("Error al inicializar usuarios:", err.message);
+  }
+};
+
+module.exports = seedUsers;
